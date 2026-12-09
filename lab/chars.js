@@ -1,0 +1,40 @@
+import * as THREE from 'three';
+import { Character, CAST, KIDS, workerLook } from '../src/characters.js';
+import { snowMaterial } from '../src/snow.js';
+const params = new URLSearchParams(location.search);
+const W = +(params.get('w') || 1400), H = +(params.get('h') || 700);
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#9fb6d8');
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+scene.add(new THREE.HemisphereLight('#cfe3ff', '#9a8f88', 1.4));
+const sun = new THREE.DirectionalLight('#fff1dd', 2.6); sun.position.set(4, 7, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -8; sun.shadow.camera.right = 8; sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
+scene.add(sun);
+const pm = new THREE.PMREMGenerator(r);
+const envScene = new THREE.Scene(); envScene.background = new THREE.Color('#a8c0e0');
+const hemi = new THREE.Mesh(new THREE.SphereGeometry(10, 16, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide }));
+envScene.add(hemi);
+scene.environment = pm.fromScene(envScene, 0.04).texture; scene.environmentIntensity = 0.35;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), snowMaterial()); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const which = params.get('set') || 'cast';
+let list = [];
+if (which === 'cast') list = Object.values(CAST);
+else if (which === 'kids') list = [...KIDS, workerLook(0), workerLook(1)];
+const chars = list.map((o, i) => { const c = new Character(o); c.root.position.set((i - (list.length - 1) / 2) * 0.95, 0, 0); scene.add(c.root); return c; });
+const mode = params.get('mode') || 'full';
+const st = params.get('state');
+if (st) chars.forEach(c => c.setState(st));
+const sp = +(params.get('speed') || 0);
+chars.forEach(c => c.speed = sp);
+if (mode === 'full') { cam.position.set(0, 1.4, 9.5); cam.lookAt(0, 0.75, 0); }
+else if (mode === 'face') { const i = +(params.get('i') || 0); const x = chars[i].root.position.x; cam.position.set(x + 0.15, 1.3, 3.2); cam.lookAt(x, 1.05, 0); cam.fov = 22; cam.updateProjectionMatrix(); }
+else if (mode === 'side') { cam.position.set(9, 1.2, 2); cam.lookAt(0, 0.7, 0); }
+const target = new THREE.Vector3(0, 1.3, 10);
+chars.forEach(c => c.lookTarget = target);
+const t = +(params.get('t') || 1.0);
+for (let k = 0; k < Math.round(t * 30); k++) chars.forEach(c => c.update(1 / 30));
+r.render(scene, cam);
+window.__ready = true;
