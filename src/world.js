@@ -620,7 +620,7 @@ export class World {
           const drift = Math.max(0, 1 - edge / 1.2) * 0.07;
           return 0.3 + ripple + drift;
         },
-        iceFn: j.ice ? (x, z) => j.ice : j.id === 'gas' ? (x, z) => (Math.sin(x * 0.7) * Math.sin(z * 0.9) > 0.75 ? 0.05 : 0) : null,
+        iceFn: j.ice ? (x, z) => j.ice : j.id === 'gas' ? (x, z) => (Math.sin(x * 0.7) * Math.sin(z * 0.9) > 0.75 ? 0.03 : 0) : null,
       });
       // masks: exclude cells under obstacles from counting
       if (masks.length) {

@@ -165,14 +165,14 @@ export function blowerModel() {
   // fixed parts
   // impeller + chute
   const chute = new THREE.Group();
-  chute.position.set(0.0, 0.55, 0.5);
+  chute.position.set(-0.2, 0.55, 0.5);
   g.add(chute);
   chute.add(cyl(0.13, 0.15, 0.16, red, 0, 0, 0, 16));
-  const cpts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.3, 0.02), new THREE.Vector3(0.12, 0.48, 0.1), new THREE.Vector3(0.28, 0.52, 0.18)];
+  const cpts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.22, 0.02), new THREE.Vector3(-0.1, 0.36, 0.1), new THREE.Vector3(-0.26, 0.4, 0.18)];
   chute.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cpts), 16, 0.1, 14), red));
-  const defl = M(new THREE.SphereGeometry(0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), black, 0.3, 0.55, 0.2, 0, 0, -1.2);
+  const defl = M(new THREE.SphereGeometry(0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), black, -0.28, 0.43, 0.2, 0, 0, 1.2);
   chute.add(defl);
-  g.userData.chuteTip = new THREE.Vector3(0.36, 1.08, 0.72);
+  g.userData.chuteTip = new THREE.Vector3(-0.52, 0.96, 0.7);
   // engine
   const eng = new THREE.Group();
   eng.position.set(0, 0.42, 0.12);
@@ -536,7 +536,7 @@ export function truckModel() {
     interior.add(rbox(0.6, 0.7, 0.14, 0.06, MAT.std('#3a2a22', 0.8), s * 0.42, 1.38, -0.72));
   }
   // mirror + fuzzy dice (cute)
-  interior.add(rbox(0.25, 0.07, 0.03, 0.02, MAT.std('#111', 0.4), 0, 1.92, 0.5));
+  interior.add(rbox(0.25, 0.07, 0.03, 0.02, MAT.std('#111', 0.4), 0, 1.95, 0.5));
   const dice = [];
   for (const s of [-1, 1]) {
     const d = new THREE.Mesh(fluffBall(0.045, 3 + s), MAT.std(s > 0 ? '#ff4a8a' : '#ffffff', 1));
@@ -566,7 +566,7 @@ export function truckModel() {
   g.traverse((m) => {
     if (m.isMesh) m.castShadow = true;
   });
-  g.userData = { wheels, plow, pb, beacons, wheel, dice, bobHead: bh, seat: new THREE.Vector3(-0.42, 1.78, -0.35), length: 5.2, width: 2.1, plowZ: 3.3 };
+  g.userData = { wheels, plow, pb, beacons, wheel, dice, bobHead: bh, seat: new THREE.Vector3(-0.42, 1.87, -0.52), length: 5.2, width: 2.1, plowZ: 3.3 };
   return g;
 }
 
@@ -670,9 +670,9 @@ export function tractorModel() {
   ax.rotation.z = Math.PI / 2;
   auger.add(ax);
   // big chute
-  const cp = [new THREE.Vector3(0, 0.9, 0.0), new THREE.Vector3(0, 1.6, 0.05), new THREE.Vector3(0.35, 2.1, 0.2), new THREE.Vector3(0.8, 2.2, 0.35)];
+  const cp = [new THREE.Vector3(0.62, 0.9, 0.0), new THREE.Vector3(0.62, 1.5, 0.05), new THREE.Vector3(0.85, 1.92, 0.2), new THREE.Vector3(1.2, 2.0, 0.35)];
   att.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp), 16, 0.2, 14), red));
-  att.add(cyl(0.26, 0.3, 0.3, red, 0, 1.0, 0, 16));
+  att.add(cyl(0.26, 0.3, 0.3, red, 0.62, 1.0, 0, 16));
   for (const s of [-1, 1]) {
     const arm = box(0.14, 0.14, 1.3, dark, s * 0.8, 0.9, -0.55);
     arm.rotation.x = 0.25;
@@ -718,6 +718,6 @@ export function tractorModel() {
   g.traverse((m) => {
     if (m.isMesh) m.castShadow = true;
   });
-  g.userData = { wheels, att, hb, auger, beacons, wheel, seat: new THREE.Vector3(0, 2.75, 0.05), length: 6.0, width: 2.6, plowZ: 3.4, chuteTip: new THREE.Vector3(0.95, 2.25, 3.1) };
+  g.userData = { wheels, att, hb, auger, beacons, wheel, seat: new THREE.Vector3(0, 2.75, 0.05), length: 6.0, width: 2.6, plowZ: 3.4, chuteTip: new THREE.Vector3(1.35, 2.02, 3.1) };
   return g;
 }

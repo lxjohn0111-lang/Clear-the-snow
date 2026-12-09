@@ -145,7 +145,7 @@ export class Sky {
     }
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
-    this.snowU = { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uMap: { value: flakeSprite() }, uDensity: { value: 0.45 }, uWind: { value: new THREE.Vector2(0.6, 0.2) }, uScale: { value: 300 }, uBright: { value: 1 } };
+    this.snowU = { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uMap: { value: flakeSprite() }, uDensity: { value: 0.45 }, uWind: { value: new THREE.Vector2(0.6, 0.2) }, uScale: { value: 150 }, uBright: { value: 1 } };
     const m = new THREE.ShaderMaterial({
       uniforms: this.snowU,
       transparent: true,
@@ -164,8 +164,8 @@ export class Sky {
           vec4 mv = modelViewMatrix * vec4(wp, 1.0);
           gl_Position = projectionMatrix * mv;
           float vis = step(seed, uDensity);
-          gl_PointSize = (0.6 + seed * 1.4) * uScale / -mv.z * vis;
-          vA = vis * smoothstep(55.0, 5.0, -mv.z) * smoothstep(0.2, 1.2, -mv.z);
+          gl_PointSize = min(34.0, (0.6 + seed * 1.4) * uScale / -mv.z) * vis;
+          vA = vis * smoothstep(55.0, 6.0, -mv.z) * smoothstep(1.6, 4.0, -mv.z);
         }`,
       fragmentShader: /* glsl */ `
         uniform sampler2D uMap; uniform float uBright; varying float vA;

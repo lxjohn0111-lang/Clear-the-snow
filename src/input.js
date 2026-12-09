@@ -208,8 +208,10 @@ export class Input {
             this.lmbPressed = true;
           } else if (k === 'ball') {
             this.rmbPressed = true;
-          } else if (hold) this.keys.add(k);
-          else this.pressed.add(k);
+          } else if (hold) {
+            this.keys.add(k);
+            this.pressed.add(k);
+          } else this.pressed.add(k);
           b.classList.add('on');
         },
         { passive: false },

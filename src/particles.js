@@ -28,7 +28,7 @@ class Pool {
       vertexShader: /* glsl */ `
         attribute vec4 color; attribute float size; attribute float rot; uniform float uScale;
         varying vec4 vC; varying float vR;
-        void main(){ vC = color; vR = rot; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = size * uScale / max(0.1, -mv.z); }`,
+        void main(){ vC = color; vR = rot; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = min(220.0, size * uScale / max(0.1, -mv.z)); vC.a *= smoothstep(0.15, 0.6, -mv.z); }`,
       fragmentShader: /* glsl */ `
         uniform sampler2D uMap; varying vec4 vC; varying float vR;
         void main(){ vec2 c = gl_PointCoord - 0.5; float s = sin(vR), co = cos(vR); c = vec2(c.x*co - c.y*s, c.x*s + c.y*co) + 0.5;
@@ -135,6 +135,7 @@ export class Particles {
     this.glow = new Pool(scene, { max: 1400, map: glowSprite(), additive: true });
     this.conf = new Pool(scene, { max: 600, map: confettiSprite() });
     this.smoke = new Pool(scene, { max: 500, map: puffSprite() });
+    this.fire = new Pool(scene, { max: 700, map: glowSprite() });
     this.piles = new Piles(scene);
   }
   update(dt) {
@@ -142,9 +143,10 @@ export class Particles {
     this.glow.update(dt);
     this.conf.update(dt);
     this.smoke.update(dt);
+    this.fire.update(dt);
   }
   setScale(h) {
-    for (const p of [this.snow, this.glow, this.conf, this.smoke]) p.mat.uniforms.uScale.value = h * 0.62;
+    for (const p of [this.snow, this.glow, this.conf, this.smoke, this.fire]) p.mat.uniforms.uScale.value = h * 0.62;
   }
   // ---- presets ----
   puff(x, y, z, n = 6, spread = 0.4, up = 1.2, size = 0.35) {
@@ -191,26 +193,32 @@ export class Particles {
   flame(x, y, z, dx, dy, dz, n = 4) {
     for (let i = 0; i < n; i++) {
       const s = 5 + Math.random() * 3;
-      const hot = Math.random();
-      this.glow.emit({
+      const core = i % 2 === 0;
+      // solid (normal-blended) flame body so it reads on white snow
+      this.fire.emit({
         x,
         y,
         z,
-        vx: (dx + (Math.random() - 0.5) * 0.25) * s,
-        vy: (dy + (Math.random() - 0.5) * 0.25) * s + 0.5,
-        vz: (dz + (Math.random() - 0.5) * 0.25) * s,
-        life: 0.35 + Math.random() * 0.25,
-        size: 0.1,
-        size1: 0.55,
+        vx: (dx + (Math.random() - 0.5) * 0.2) * s,
+        vy: (dy + (Math.random() - 0.5) * 0.2) * s + 0.4,
+        vz: (dz + (Math.random() - 0.5) * 0.2) * s,
+        life: 0.28 + Math.random() * 0.22,
+        size: core ? 0.06 : 0.09,
+        size1: core ? 0.32 : 0.55,
         r: 1,
-        g: 0.35 + hot * 0.35,
-        b: 0.15 + (hot > 0.8 ? 0.5 : 0),
-        alpha: 0.9,
+        g: core ? 0.72 : 0.38 + Math.random() * 0.15,
+        b: core ? 0.18 : 0.06,
+        alpha: core ? 0.95 : 0.8,
         alpha1: 0,
         drag: 2,
-        grav: -1.5,
+        grav: -1.6,
       });
     }
+    // hot additive core near the nozzle
+    this.glow.emit({ x, y, z, vx: dx * 3, vy: dy * 3, vz: dz * 3, life: 0.12, size: 0.1, size1: 0.22, r: 1, g: 0.85, b: 0.5, alpha: 0.7, alpha1: 0 });
+    // a little smoke at the end of the jet
+    if (Math.random() < 0.15)
+      this.smoke.emit({ x: x + dx * 2.5, y: y + dy * 2.5 + 0.2, z: z + dz * 2.5, vy: 0.7, life: 1, size: 0.15, size1: 0.6, r: 0.75, g: 0.72, b: 0.75, alpha: 0.18, alpha1: 0 });
   }
   steam(x, y, z, n = 2) {
     for (let i = 0; i < n; i++)
@@ -301,25 +309,8 @@ export class Particles {
       });
     }
   }
-  pee(x, y, z, vx, vy, vz) {
-    this.glow.emit({
-      x,
-      y,
-      z,
-      vx,
-      vy,
-      vz,
-      life: 1.2,
-      size: 0.05,
-      size1: 0.07,
-      r: 1,
-      g: 0.82,
-      b: 0.15,
-      alpha: 0.9,
-      alpha1: 0.8,
-      grav: 9.8,
-      ground: -10,
-    });
+  pee(x, y, z, vx, vy, vz, ground = -10, life = 1.2) {
+    this.snow.emit({ x, y, z, vx, vy, vz, life, size: 0.045, size1: 0.06, r: 1, g: 0.82, b: 0.16, alpha: 1, alpha1: 0.95, grav: 9.8, ground });
   }
 }
 

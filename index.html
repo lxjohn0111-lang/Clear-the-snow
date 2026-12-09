@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Snow Biz Tycoon</title>
+    <meta name="description" content="Run your own snow removal business in the cozy town of Frostbrook. Shovel, blow, melt and plow – upgrade everything!" />
+    <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="game" tabindex="0"></canvas>
+
+    <div id="loader">
+      <div class="flakes"></div>
+      <div class="logo lil">
+        <div class="l1">SNOW <span>BIZ</span></div>
+        <div class="l2">TYCOON · FROSTBROOK</div>
+      </div>
+      <div id="loadBar"><div id="loadFill"></div></div>
+      <div id="loadTip">Loading…</div>
+    </div>
+
+    <div id="ui">
+      <div id="vignette"></div>
+      <div id="urgeV"></div>
+      <div id="markers"></div>
+      <div id="bubbles"></div>
+      <div id="pops"></div>
+
+      <div id="tl">
+        <div id="money" class="lil outline"><div class="coin">$</div><span id="moneyV">0</span></div>
+        <div id="rank"><span id="rankName" class="lil outline-s">Rookie Shoveler</span><div id="rankBar"><div id="rankFill"></div></div><span id="stars"></span></div>
+        <div id="quest">
+          <div class="qh lil"><span>OBJECTIVE <span id="questNum"></span></span><span class="qr" id="questReward"></span></div>
+          <div id="questText">…</div>
+          <div class="bar"><i id="questFill"></i></div>
+        </div>
+      </div>
+
+      <div id="tr">
+        <button id="adOffer" class="btn purple pe hidden">📺 ×2 EARNINGS</button>
+        <button id="shopBtn" class="btn pe">🛒 SHOP<span class="k">TAB</span><span id="shopBadge" class="badge hidden">!</span></button>
+        <button id="muteBtn" class="btn blue pe">🔊</button>
+      </div>
+
+      <div id="event" class="hidden"><div class="ei">❄</div><div><div class="et">EVENT</div><div class="ed"></div><div class="ep hidden"><i></i></div></div><div class="eb"><i></i></div></div>
+      <div id="buffs"></div>
+
+      <div id="lot" class="off">
+        <div id="lotName">Driveway</div>
+        <div id="lotPct" class="lil outline">0%</div>
+        <div class="bar"><i id="lotFill"></i></div>
+        <div id="lotPay"></div>
+      </div>
+
+      <div id="cross"></div>
+      <div id="hitm"></div>
+      <div id="prompt" class="hidden"><div class="key"><span id="promptKey">E</span><svg viewBox="0 0 40 40"><circle id="promptRing" cx="20" cy="20" r="18" fill="none" stroke="#45d39a" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="113" stroke-linecap="round" /></svg></div><span id="promptText"></span></div>
+      <div id="start" class="lil outline hidden">🖱 CLICK TO START SHOVELING</div>
+
+      <div id="bladder">
+        <div class="drop">
+          <svg viewBox="0 0 46 58">
+            <defs><clipPath id="dropClip"><path d="M23 3 C23 3 5 25 5 37 A18 18 0 0 0 41 37 C41 25 23 3 23 3 Z" /></clipPath></defs>
+            <path d="M23 3 C23 3 5 25 5 37 A18 18 0 0 0 41 37 C41 25 23 3 23 3 Z" fill="#fff" />
+            <rect id="bladderFill" x="0" y="58" width="46" height="58" fill="#ffd23c" clip-path="url(#dropClip)" />
+            <path d="M23 3 C23 3 5 25 5 37 A18 18 0 0 0 41 37 C41 25 23 3 23 3 Z" fill="none" stroke="#1d2333" stroke-width="3.5" />
+            <ellipse cx="16" cy="34" rx="3" ry="6" fill="rgba(255,255,255,0.7)" />
+          </svg>
+        </div>
+        <div class="lbl outline-s">BLADDER<small id="bladderTxt">Hold [F]</small></div>
+      </div>
+
+      <div id="bottom">
+        <div id="hint" class="off"></div>
+        <div id="meter" class="hidden"><span class="outline-s" id="meterLbl">SCOOP</span><div class="bar"><i id="meterFill"></i></div></div>
+        <div id="hotbar"></div>
+      </div>
+
+      <div id="toasts"></div>
+      <div id="banner" class="hidden"></div>
+      <div id="splat"></div>
+      <div id="flash"></div>
+    </div>
+
+    <div id="shop" class="modal hidden">
+      <div class="card">
+        <div class="shead">
+          <div class="title lil outline">SNOW BIZ HQ</div>
+          <div class="cash lil outline"><div class="coin" style="width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3b0 0 18%, #ffc93c 40%, #d99b12 100%); border: 3px solid #1d2333"></div><span id="shopCash">0</span></div>
+          <button class="x" id="shopX">✕</button>
+        </div>
+        <div class="tabs" id="tabs"></div>
+        <div class="sbody" id="sbody"></div>
+      </div>
+    </div>
+
+    <div id="pause" class="modal hidden">
+      <div class="card">
+        <div class="logo lil">
+          <div class="l1">SNOW <span>BIZ</span></div>
+          <div class="l2">TYCOON · FROSTBROOK</div>
+        </div>
+        <button class="btn green resume" id="resumeBtn">▶ KEEP SHOVELING</button>
+        <div class="cols">
+          <div class="box">
+            <h3>Controls</h3>
+            <div class="keys">
+              <b>WASD</b><span>Walk · <b>Shift</b> sprint · <b>Space</b> jump</span>
+              <b>Hold LMB</b><span>Push snow (release = toss) / run tool</span>
+              <b>RMB</b><span>Throw a snowball</span>
+              <b>1 2 3</b><span>Shovel · Blower · Heat Blaster</span>
+              <b>4 5</b><span>Call Plow Truck · Snow Beast</span>
+              <b>E</b><span>Interact / enter & exit vehicles</span>
+              <b>Hold F</b><span>Answer nature's call</span>
+              <b>Tab</b><span>Shop &amp; upgrades</span>
+              <b>V · H</b><span>Vehicle camera · horn</span>
+            </div>
+          </div>
+          <div class="box">
+            <h3>Settings</h3>
+            <div class="set">Mouse sensitivity<input type="range" id="setSens" min="0.3" max="2.5" step="0.05" /></div>
+            <div class="set">Invert Y<input type="checkbox" id="setInv" /></div>
+            <div class="set">Sound effects<input type="range" id="setSfx" min="0" max="1" step="0.05" /></div>
+            <div class="set">Music<input type="range" id="setMusic" min="0" max="1" step="0.05" /></div>
+            <div class="set">Graphics<select id="setQ"><option value="auto">Auto</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></div>
+            <h3 style="margin-top: 10px">Your business</h3>
+            <div class="statl" id="statsBox"></div>
+          </div>
+        </div>
+        <div class="row"><button class="btn gray" id="resetBtn" style="font-size: 14px">Reset progress</button></div>
+      </div>
+    </div>
+
+    <div id="offline" class="modal hidden">
+      <div class="card">
+        <div class="lil" style="font-size: 26px">WELCOME BACK, BOSS!</div>
+        <div style="font-weight: 800; margin-top: 6px" id="offTxt">Your crew kept shoveling while you were away:</div>
+        <div class="amt lil" id="offAmt">$0</div>
+        <div class="row">
+          <button class="btn green" id="offTake">COLLECT</button>
+          <button class="btn purple" id="offDouble">📺 DOUBLE IT</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="confirm" class="modal hidden">
+      <div class="card">
+        <div class="lil" style="font-size: 24px" id="cfTitle">Are you sure?</div>
+        <div style="font-weight: 800; margin-top: 8px" id="cfText"></div>
+        <div class="row">
+          <button class="btn gray" id="cfNo">Cancel</button>
+          <button class="btn" id="cfYes">Yes</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="touch">
+      <div id="joy"><div id="joyKnob"></div></div>
+      <div class="tbtn big" data-k="use" style="right: 34px; bottom: 120px">USE</div>
+      <div class="tbtn" data-k="ball" style="right: 150px; bottom: 60px">❄<br />BALL</div>
+      <div class="tbtn" data-k="KeyE" data-hold="1" style="right: 150px; bottom: 150px">E</div>
+      <div class="tbtn" data-k="KeyF" data-hold="1" style="right: 40px; bottom: 240px">💧<br />PEE</div>
+      <div class="tbtn" data-k="Space" style="right: 230px; bottom: 30px">JUMP</div>
+      <div class="tbtn" data-k="Tab" style="right: 130px; top: 80px; width: 58px; height: 58px">🛒</div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
