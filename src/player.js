@@ -368,7 +368,8 @@ export class Player {
 
   startSled() {
     if (this.sled) return;
-    this.sled = { vx: -Math.sin(this.yaw) * 2, vz: -Math.cos(this.yaw) * 2, t: 0, steer: 0 };
+    // push off in the look direction; near the crest that's always enough to tip over
+    this.sled = { vx: -Math.sin(this.yaw) * 4.2, vz: -Math.cos(this.yaw) * 4.2, t: 0, steer: 0 };
     this.g.audio.whoosh();
   }
 
@@ -415,7 +416,7 @@ export class Player {
     this.bob = Math.sin(s.t * 18) * 0.008 * Math.min(1, sp / 5);
     g.audio.loop('scrape', Math.min(0.5, sp * 0.07), 0.6 + sp * 0.05);
     if (Math.random() < sp * 0.08) g.fx.puff(this.pos.x, this.pos.y + 0.1, this.pos.z, 2, 0.3, 0.8, 0.3);
-    if (s.t > 1.2 && sp < 0.6) this.endSled();
+    if (s.t > 1.6 && sp < 0.6) this.endSled();
     if (controls && g.input.hit('Space')) this.endSled();
     g.stats.sledTop = Math.max(g.stats.sledTop || 0, sp);
   }

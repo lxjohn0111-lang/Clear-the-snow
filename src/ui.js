@@ -19,6 +19,10 @@ const SECTIONS = [
   ['crew', '👷 Crew'],
 ];
 
+// on touch devices, keyboard hints like "[WASD]" or "[E]" are meaningless – strip them
+const IS_TOUCH = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+const kb = (t) => (IS_TOUCH && typeof t === 'string' ? t.replace(/\s*\[[^\]]*\]/g, '').replace(/\s*·\s*$/, '') : t);
+
 export class UI {
   constructor() {
     this.modalOpen = false;
@@ -147,6 +151,7 @@ export class UI {
 
   // ---------------- small feedback ----------------
   toast(text, kind = 'info') {
+    text = kb(text);
     const box = $('toasts');
     const el = document.createElement('div');
     el.className = 'toast ' + kind;
@@ -159,6 +164,7 @@ export class UI {
     }, 4200 + text.length * 25);
   }
   hint(text, dur = 2) {
+    text = kb(text);
     const h = $('hint');
     h.textContent = text;
     h.classList.remove('off');
@@ -260,7 +266,7 @@ export class UI {
     const sig = info.text + '|' + info.cur + '|' + info.need;
     if (sig === this.questSig) return;
     this.questSig = sig;
-    $('questText').textContent = info.text;
+    $('questText').textContent = kb(info.text);
     $('questNum').textContent = info.franchise ? '★' : `${Math.min(idx + 1, QUESTS.length)}/${QUESTS.length}`;
     $('questReward').textContent = info.q ? `+$${fmt(info.q.reward)}` : '';
     $('questFill').style.width = Math.min(100, (info.cur / Math.max(1, info.need)) * 100) + '%';
@@ -312,7 +318,7 @@ export class UI {
     e.classList.remove('hidden');
     e.querySelector('.ei').textContent = icon || '❄';
     e.querySelector('.et').textContent = title;
-    e.querySelector('.ed').textContent = desc;
+    e.querySelector('.ed').textContent = kb(desc);
     e.querySelector('.ep').classList.add('hidden');
     e.style.animation = 'none';
     void e.offsetWidth;
@@ -643,7 +649,7 @@ export class UI {
     $('bladderFill').setAttribute('y', String(58 * (1 - bl)));
     const urgent = bl >= 0.85;
     $('bladder').classList.toggle('urgent', urgent);
-    $('bladderTxt').textContent = g.player.peeing ? 'Ahhh…' : urgent ? 'MUST GO! [F]' : bl > 0.5 ? 'Getting there… [F]' : 'Hold [F]';
+    $('bladderTxt').textContent = kb(g.player.peeing ? 'Ahhh…' : urgent ? 'MUST GO! [F]' : bl > 0.5 ? 'Getting there… [F]' : IS_TOUCH ? 'Hold PEE' : 'Hold [F]');
     $('urgeV').style.opacity = urgent && !g.player.peeing ? 0.6 + Math.sin(g.time * 4) * 0.3 : 0;
 
     // buffs

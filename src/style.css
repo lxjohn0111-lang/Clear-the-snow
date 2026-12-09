@@ -1460,8 +1460,28 @@ canvas#game {
   color: #fff;
   text-shadow: var(--out-s);
 }
+#tUse { right: 34px; bottom: 120px; }
+#tBall { right: 150px; bottom: 60px; }
+#tE { right: 150px; bottom: 150px; }
+#tPee { right: 40px; bottom: 240px; }
+#tJump { right: 236px; bottom: 30px; }
 body.touch #hotbar .slot {
   pointer-events: auto;
+}
+/* phones in landscape: shrink the HUD and tighten the thumb cluster */
+@media (max-height: 520px) {
+  #tl, #tr, #event, #buffs, #lot, #bladder, #bottom, #toasts, #banner, #prompt, #start {
+    zoom: 0.72;
+  }
+  #joy { left: 22px; bottom: 22px; width: 118px; height: 118px; }
+  #joyKnob { left: 29px; top: 29px; width: 54px; height: 54px; }
+  .tbtn { width: 58px; height: 58px; font-size: 13px; }
+  .tbtn.big { width: 80px; height: 80px; font-size: 16px; }
+  #tUse { right: 22px; bottom: 86px; }
+  #tBall { right: 116px; bottom: 26px; }
+  #tE { right: 120px; bottom: 104px; }
+  #tPee { right: 30px; bottom: 182px; }
+  #tJump { right: 196px; bottom: 22px; }
 }
 body.touch #cross {
   display: none;
@@ -1509,4 +1529,7 @@ body.touch #cross {
   .toast {
     font-size: 13px;
   }
+}
+body.touch #shopBtn .k {
+  display: none;
 }
