@@ -739,7 +739,7 @@ canvas#game {
   position: absolute;
   left: 50%;
   top: 60%;
-  transform: translateX(-50%);
+  translate: -50% 0; /* separate from the pulse animation's transform */
   font-size: 28px;
   padding: 12px 26px;
   border-radius: 20px;

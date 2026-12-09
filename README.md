@@ -12,6 +12,7 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # outputs dist/ (relative paths, ready to zip and upload)
 npm run preview  # serve the built dist/ locally
+npm run build:artifact  # unbundled copy in artifact-dist/ (three.js + fonts from CDNs)
 ```
 
 To upload to CrazyGames, zip the **contents** of `dist/` (with `index.html` at

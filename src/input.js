@@ -47,6 +47,9 @@ export class Input {
     );
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('mousemove', (e) => {
+      this.mx = e.clientX;
+      this.my = e.clientY;
+      this.mouseIn = true;
       if (this.locked) {
         // ignore absurd spikes some browsers emit on lock
         if (Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300) return;
@@ -68,11 +71,19 @@ export class Input {
         this.rmbPressed = true;
       }
     });
+    document.addEventListener('mouseleave', () => (this.mouseIn = false));
+    window.addEventListener('mouseout', (e) => {
+      if (!e.relatedTarget) this.mouseIn = false;
+    });
     window.addEventListener('mouseup', (e) => {
       if (e.button === 0) this.lmb = false;
       if (e.button === 2) this.rmb = false;
     });
+    document.addEventListener('pointerlockerror', () => this._lockFailed());
     document.addEventListener('pointerlockchange', () => {
+      if (this.freeLook) return;
+      clearTimeout(this._lockTimer);
+      if (document.pointerLockElement === canvas) this.everLocked = true;
       this.locked = document.pointerLockElement === canvas;
       if (!this.locked) {
         this.lmb = this.rmb = false;
@@ -85,15 +96,54 @@ export class Input {
 
   requestLock() {
     if (this.touch) return;
+    if (this.freeLook) return this._setFree(true);
     try {
       const p = this.canvas.requestPointerLock({ unadjustedMovement: false });
-      if (p && p.catch) p.catch(() => {});
+      if (p && p.catch) p.catch(() => this._lockFailed());
     } catch (e) {
-      /* ignore */
+      this._lockFailed();
+      return;
     }
+    // some embeds silently ignore the request: fall back if nothing happens
+    clearTimeout(this._lockTimer);
+    if (!this.everLocked) this._lockTimer = setTimeout(() => this._lockFailed(), 1200);
   }
   exitLock() {
+    if (this.freeLook) return this._setFree(false);
     if (document.pointerLockElement) document.exitPointerLock();
+  }
+  // Pointer lock refused (e.g. a sandboxed frame): play with a free cursor instead.
+  // Mouse movement still turns the camera, and resting near the left/right edge keeps turning.
+  _lockFailed() {
+    clearTimeout(this._lockTimer);
+    if (this.everLocked || this.freeLook || this.touch || document.pointerLockElement) return;
+    this.freeLook = true;
+    this.canvas.style.cursor = 'crosshair';
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' && this.locked) this._setFree(false);
+    });
+    this._setFree(true);
+  }
+  _setFree(on) {
+    if (this.locked === on) return;
+    this.locked = on;
+    if (!on) {
+      this.lmb = this.rmb = false;
+      this.keys.clear();
+    }
+    if (this.onLockChange) this.onLockChange(on);
+  }
+  /** per-frame extras (free-look edge turning) */
+  tick(dt) {
+    if (!this.freeLook || !this.locked || !this.mouseIn) return;
+    const w = innerWidth,
+      h = innerHeight,
+      ex = Math.max(60, w * 0.1),
+      ey = Math.max(50, h * 0.1);
+    if (this.mx < ex) this.mdx -= ((ex - this.mx) / ex) * 900 * dt;
+    else if (this.mx > w - ex) this.mdx += ((this.mx - (w - ex)) / ex) * 900 * dt;
+    if (this.my < ey) this.mdy -= ((ey - this.my) / ey) * 500 * dt;
+    else if (this.my > h - ey) this.mdy += ((this.my - (h - ey)) / ey) * 500 * dt;
   }
 
   down(code) {

@@ -210,6 +210,7 @@ async function boot() {
     last = now;
     if (dt > 0.25) dt = 0.016; // tab was hidden
     dt = Math.min(dt, 1 / 20);
+    input.tick(dt);
     game.update(dt);
     // bloom only when it is dark: snow in daylight is far above any threshold
     const nf = sky.nightFactor;
