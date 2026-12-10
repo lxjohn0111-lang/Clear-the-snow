@@ -47,6 +47,13 @@ async function boot() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 900);
+  // portrait screens: widen the vertical FOV so the horizontal view doesn't become a keyhole
+  const fitFov = () => {
+    const a = camera.aspect;
+    camera.fov = a >= 1 ? 72 : Math.min(95, Math.max(72, (2 * Math.atan(Math.tan((31 * Math.PI) / 180) / a) * 180) / Math.PI));
+    camera.updateProjectionMatrix();
+  };
+  fitFov();
   scene.add(camera);
 
   const input = new Input(canvas, CG.deviceType);
@@ -117,7 +124,7 @@ async function boot() {
 
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
+    fitFov();
     renderer.setSize(innerWidth, innerHeight, false);
     composer.setSize(innerWidth, innerHeight);
     fx.setScale(renderer.getDrawingBufferSize(new THREE.Vector2()).y * 1.1);
@@ -201,15 +208,10 @@ async function boot() {
     fpsN = 0,
     fpsT = 0,
     downgraded = 0;
-  const loop = () => {
-    requestAnimationFrame(loop);
-    const now = performance.now();
-    let dt = (now - last) / 1000;
-    last = now;
-    if (dt > 0.25) dt = 0.016; // tab was hidden
-    dt = Math.min(dt, 1 / 20);
+  const step = (dt, beforeRender) => {
     input.tick(dt);
     game.update(dt);
+    if (beforeRender) beforeRender(camera);
     // bloom only when it is dark: snow in daylight is far above any threshold
     const nf = sky.nightFactor;
     bloom.enabled = quality !== 'low' && nf > 0.06;
@@ -217,6 +219,19 @@ async function boot() {
     if (useComposer) composer.render();
     else renderer.render(scene, camera);
     input.endFrame();
+  };
+  // capture hook (trailer/cover rendering): with window.__capturing set, the page clock is
+  // driven from outside and each __frame call advances and renders exactly one frame
+  window.__frame = (dt = 1 / 30, beforeRender) => step(dt, beforeRender);
+  const loop = () => {
+    requestAnimationFrame(loop);
+    const now = performance.now();
+    let dt = (now - last) / 1000;
+    last = now;
+    if (window.__capturing) return;
+    if (dt > 0.25) dt = 0.016; // tab was hidden
+    dt = Math.min(dt, 1 / 20);
+    step(dt);
     // automatic quality: step down if the device struggles
     if ((game.state.settings.quality || 'auto') === 'auto' && !document.hidden) {
       fpsAcc += dt;
