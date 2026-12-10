@@ -11,7 +11,11 @@ export class Audio {
 
   init() {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      // 'suspended' everywhere, 'interrupted' on iOS after a call / app switch
+      if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
+        const p = this.ctx.resume();
+        if (p && p.catch) p.catch(() => {});
+      }
       return;
     }
     const AC = window.AudioContext || window.webkitAudioContext;

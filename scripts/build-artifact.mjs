@@ -13,9 +13,9 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'src'), { recursive: true });
 
 for (const f of fs.readdirSync(path.join(root, 'src'))) {
-  if (!/\.(js|css)$/.test(f)) continue;
+  if (!/\.(js|css)$/.test(f) || f === 'fonts.css') continue;
   let s = fs.readFileSync(path.join(root, 'src', f), 'utf8');
-  if (f.endsWith('.js')) s = s.replace(/^import '@fontsource\/[^']+';\n/gm, '');
+  if (f.endsWith('.js')) s = s.replace(/^import '(@fontsource\/[^']+|\.\/fonts\.css)';\n/gm, '');
   fs.writeFileSync(path.join(out, 'src', f), s);
 }
 

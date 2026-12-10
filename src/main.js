@@ -1,8 +1,5 @@
 // Boot: SDK, renderer + post, world, game loop. Straight into gameplay after loading.
-import '@fontsource/lilita-one';
-import '@fontsource/nunito/700.css';
-import '@fontsource/nunito/800.css';
-import '@fontsource/nunito/900.css';
+import './fonts.css';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -33,8 +30,8 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 async function boot() {
   const ui = new UI();
   ui.setLoad(0.03, TIPS[Math.floor(Math.random() * TIPS.length)]);
-  // SDK (never block the game on it for long)
-  await Promise.race([CG.init(), new Promise((r) => setTimeout(r, 4000))]);
+  // SDK: init must finish before the save is read (the data module preloads during init)
+  await CG.init();
   CG.loadingStart();
   ui.setLoad(0.1);
 
@@ -52,7 +49,7 @@ async function boot() {
   const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 900);
   scene.add(camera);
 
-  const input = new Input(canvas);
+  const input = new Input(canvas, CG.deviceType);
   const audio = new Audio();
   await frame();
   ui.setLoad(0.18, 'Shaping snowflakes…');
@@ -161,6 +158,7 @@ async function boot() {
   addEventListener('pointerdown', unlockAudio);
   addEventListener('keydown', unlockAudio);
   addEventListener('touchstart', unlockAudio);
+  addEventListener('touchend', unlockAudio); // iOS resumes an interrupted AudioContext only from a gesture
 
   input.onLockChange = (locked) => {
     if (locked) {

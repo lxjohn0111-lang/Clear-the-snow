@@ -2,7 +2,15 @@
 const BLOCK = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'PageUp', 'PageDown', 'Home', 'End']);
 
 export class Input {
-  constructor(canvas) {
+  static looksMobile() {
+    try {
+      if (matchMedia('(hover: none) and (pointer: coarse)').matches) return true;
+      return ('ontouchstart' in window || navigator.maxTouchPoints > 0) && !matchMedia('(any-pointer: fine)').matches;
+    } catch (e) {
+      return false;
+    }
+  }
+  constructor(canvas, device = null) {
     this.canvas = canvas;
     this.keys = new Set();
     this.pressed = new Set();
@@ -15,7 +23,9 @@ export class Input {
     this.locked = false;
     this.onLockChange = null;
     this.enabled = true;
-    this.touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    // Prefer CrazyGames' device detection: touch support alone would give touchscreen laptops
+    // mobile controls. Outside CrazyGames, a coarse primary pointer without hover means a phone/tablet.
+    this.touch = device ? device !== 'desktop' : Input.looksMobile();
     this.joy = { x: 0, y: 0 };
     this.touchBtns = {};
     this.wheel = 0;

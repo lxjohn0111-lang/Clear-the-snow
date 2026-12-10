@@ -20,8 +20,8 @@ const SECTIONS = [
 ];
 
 // on touch devices, keyboard hints like "[WASD]" or "[E]" are meaningless – strip them
-const IS_TOUCH = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
-const kb = (t) => (IS_TOUCH && typeof t === 'string' ? t.replace(/\s*\[[^\]]*\]/g, '').replace(/\s*·\s*$/, '') : t);
+const isTouchUI = () => document.body.classList.contains('touch');
+const kb = (t) => (isTouchUI() && typeof t === 'string' ? t.replace(/\s*\[[^\]]*\]/g, '').replace(/\s*·\s*$/, '') : t);
 
 export class UI {
   constructor() {
@@ -649,7 +649,7 @@ export class UI {
     $('bladderFill').setAttribute('y', String(58 * (1 - bl)));
     const urgent = bl >= 0.85;
     $('bladder').classList.toggle('urgent', urgent);
-    $('bladderTxt').textContent = kb(g.player.peeing ? 'Ahhh…' : urgent ? 'MUST GO! [F]' : bl > 0.5 ? 'Getting there… [F]' : IS_TOUCH ? 'Hold PEE' : 'Hold [F]');
+    $('bladderTxt').textContent = kb(g.player.peeing ? 'Ahhh…' : urgent ? 'MUST GO! [F]' : bl > 0.5 ? 'Getting there… [F]' : isTouchUI() ? 'Hold PEE' : 'Hold [F]');
     $('urgeV').style.opacity = urgent && !g.player.peeing ? 0.6 + Math.sin(g.time * 4) * 0.3 : 0;
 
     // buffs
